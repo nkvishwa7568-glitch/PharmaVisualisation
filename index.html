@@ -1,0 +1,508 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PharmaVisual | Interactive 3D Learning</title>
+<meta name="description" content="Explore interactive 3D human anatomy and pharmaceutical machinery models.">
+
+<style>
+:root {
+  --bg:#09111f;
+  --panel:#111d30;
+  --panel2:#17263b;
+  --text:#edf4ff;
+  --muted:#91a4bd;
+  --blue:#48a9ff;
+  --cyan:#35d4d0;
+  --border:rgba(255,255,255,.09);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+header{
+  height:72px;padding:0 6%;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--border);
+  background:#0b1525;position:sticky;top:0;z-index:10;
+}
+.logo{font-size:22px;font-weight:800;letter-spacing:-1px}
+.logo span{color:var(--cyan)}
+nav{display:flex;gap:25px}
+nav a{color:var(--muted);text-decoration:none;font-size:14px}
+nav a:hover{color:white}
+.hero{
+  padding:65px 6% 40px;text-align:center;
+  background:radial-gradient(ellipse at top, #18375b 0%,#09111f 65%);
+}
+.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:3px;font-weight:bold}
+h1{font-size:clamp(34px,5vw,58px);margin:18px 0}
+.hero p{color:var(--muted);max-width:650px;margin:auto;line-height:1.7}
+main{max-width:1250px;margin:auto;padding:35px 20px 70px}
+.section-title{margin-bottom:22px}
+.section-title h2{margin:0 0 8px;font-size:26px}
+.section-title p{margin:0;color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:25px 0}
+.tab,.model-btn,.control-btn{
+  border:1px solid var(--border);background:var(--panel);
+  color:var(--text);padding:11px 17px;border-radius:9px;
+  cursor:pointer;font-size:14px;
+}
+.tab.active,.model-btn.active{
+  background:#173b5c;border-color:var(--blue);color:#fff;
+}
+.layout{
+  display:grid;grid-template-columns:245px minmax(0,1fr);
+  gap:18px;align-items:stretch;
+}
+.sidebar,.viewer-card,.info-card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:15px;
+}
+.sidebar{padding:18px}
+.sidebar h3{font-size:14px;color:var(--muted);margin:0 0 15px}
+.model-list{display:grid;gap:9px}
+.model-btn{text-align:left;width:100%}
+.model-btn:hover,.control-btn:hover{border-color:var(--blue)}
+.viewer-card{overflow:hidden;min-width:0}
+.viewer-heading{
+  padding:17px 20px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;gap:10px;align-items:center;
+}
+.viewer-heading h2{font-size:19px;margin:0}
+.status{font-size:12px;color:var(--cyan)}
+#viewer{
+  width:100%;height:470px;position:relative;
+  background:radial-gradient(ellipse at center,#1b3550,#0b1525 75%);
+}
+#viewer canvas{display:block;width:100%;height:100%}
+#message{
+  position:absolute;inset:0;display:none;place-items:center;
+  padding:25px;text-align:center;color:#ffb5b5;
+}
+.viewer-footer{
+  padding:14px 18px;display:flex;gap:9px;flex-wrap:wrap;
+  border-top:1px solid var(--border);
+}
+.control-btn{padding:9px 13px;font-size:12px}
+.info-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px;
+}
+.info-card{padding:21px}
+.info-card h3{margin:0 0 12px;font-size:16px}
+.info-card p{color:var(--muted);line-height:1.7;font-size:14px;margin:0}
+#partName{color:var(--cyan);font-weight:bold}
+.instructions{
+  color:var(--muted);font-size:12px;margin-top:12px;line-height:1.6
+}
+footer{
+  text-align:center;border-top:1px solid var(--border);
+  padding:25px;color:var(--muted);font-size:12px
+}
+@media(max-width:800px){
+  nav{gap:12px}nav a{font-size:12px}
+  .layout{grid-template-columns:1fr}
+  .sidebar{order:2}
+  #viewer{height:390px}
+  .info-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  header{padding:0 4%}
+  .logo{font-size:18px}
+  nav{gap:9px}
+  nav a{font-size:11px}
+  .hero{padding:45px 5% 30px}
+  #viewer{height:330px}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="logo">Pharma<span>Visual</span></div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#explore">Explore Models</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <div class="eyebrow">INTERACTIVE DIGITAL LEARNING</div>
+  <h1>Explore Science in <span style="color:#48a9ff">3D</span></h1>
+  <p>
+    Discover human anatomy and pharmaceutical machinery through
+    interactive three-dimensional educational models.
+  </p>
+</section>
+
+<main id="explore">
+  <div class="section-title">
+    <h2>Explore 3D Models</h2>
+    <p>Select a category and choose a model to explore.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-category="anatomy">Human Anatomy</button>
+    <button class="tab" data-category="machines">Pharmaceutical Machinery</button>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>AVAILABLE MODELS</h3>
+      <div class="model-list" id="modelList"></div>
+    </aside>
+
+    <section class="viewer-card">
+      <div class="viewer-heading">
+        <h2 id="modelTitle">Human Brain</h2>
+        <span class="status" id="status">3D Viewer Ready</span>
+      </div>
+
+      <div id="viewer">
+        <div id="message"></div>
+      </div>
+
+      <div class="viewer-footer">
+        <button class="control-btn" id="rotateBtn">Pause Rotation</button>
+        <button class="control-btn" id="resetBtn">Reset View</button>
+        <button class="control-btn" id="zoomIn">Zoom In +</button>
+        <button class="control-btn" id="zoomOut">Zoom Out −</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h3>Selected Part</h3>
+      <p id="partName">Click a 3D part to explore it.</p>
+      <p class="instructions">Select different visible parts of the model to view their educational descriptions.</p>
+    </div>
+    <div class="info-card">
+      <h3>About This Model</h3>
+      <p id="modelDescription">An educational 3D representation of the human brain.</p>
+      <p class="instructions">These are simplified learning representations, not diagnostic or engineering reference models.</p>
+    </div>
+  </div>
+</main>
+
+<section id="about" style="max-width:850px;margin:0 auto;padding:0 20px 55px">
+  <div class="section-title">
+    <h2>Learning Through Interaction</h2>
+    <p>Rotate, zoom and select model parts to understand scientific concepts visually.</p>
+  </div>
+</section>
+
+<footer>© 2026 PharmaVisual. Educational 3D Learning Platform.</footer>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const viewer = document.getElementById("viewer");
+const statusText = document.getElementById("status");
+const message = document.getElementById("message");
+const title = document.getElementById("modelTitle");
+const partName = document.getElementById("partName");
+const description = document.getElementById("modelDescription");
+const modelList = document.getElementById("modelList");
+
+const models = {
+  anatomy: [
+    ["brain","Human Brain","A simplified representation of the brain, showing its major regions."],
+    ["heart","Human Heart","An educational representation of the heart and its major visible structures."],
+    ["lungs","Human Lungs","Explore the right and left lungs and the central airway."],
+    ["kidney","Human Kidney","Explore the kidney's outer region and central structures."],
+    ["liver","Human Liver","An educational representation of the liver."],
+    ["stomach","Human Stomach","Explore the stomach and its major regions."]
+  ],
+  machines: [
+    ["tablet","Tablet Press Machine","A simplified tablet compression machine with hopper, turret and compression components."],
+    ["capsule","Capsule Filling Machine","A simplified capsule filling machine with hopper, filling station and capsule trays."]
+  ]
+};
+
+let currentCategory = "anatomy";
+let currentModel = "brain";
+let rotating = true;
+let selectedObject = null;
+let selectable = [];
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x102039);
+
+const camera = new THREE.PerspectiveCamera(
+  45, viewer.clientWidth / viewer.clientHeight, 0.1, 100
+);
+camera.position.set(0, 1, 7);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(viewer.clientWidth,viewer.clientHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+viewer.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera,renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 2.5;
+controls.maxDistance = 14;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x35445b,2));
+
+const keyLight = new THREE.DirectionalLight(0xffffff,2.5);
+keyLight.position.set(4,6,5);
+scene.add(keyLight);
+
+const fillLight = new THREE.PointLight(0x35d4d0,25,20);
+fillLight.position.set(-4,2,3);
+scene.add(fillLight);
+
+const modelGroup = new THREE.Group();
+scene.add(modelGroup);
+
+function material(color,roughness=0.55){
+  return new THREE.MeshStandardMaterial({
+    color,roughness,metalness:0.08
+  });
+}
+
+function addMesh(geometry,color,name,info,x=0,y=0,z=0,sx=1,sy=1,sz=1){
+  const mesh = new THREE.Mesh(geometry,material(color));
+  mesh.position.set(x,y,z);
+  mesh.scale.set(sx,sy,sz);
+  mesh.userData.partName = name;
+  mesh.userData.info = info;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  modelGroup.add(mesh);
+  selectable.push(mesh);
+  return mesh;
+}
+
+function sphere(name,info,color,x,y,z,sx,sy,sz){
+  return addMesh(new THREE.SphereGeometry(1,32,24),color,name,info,x,y,z,sx,sy,sz);
+}
+
+function cylinder(name,info,color,x,y,z,r1,r2,height,segments=32){
+  return addMesh(new THREE.CylinderGeometry(r1,r2,height,segments),color,name,info,x,y,z);
+}
+
+function box(name,info,color,x,y,z,sx,sy,sz){
+  return addMesh(new THREE.BoxGeometry(1,1,1),color,name,info,x,y,z,sx,sy,sz);
+}
+
+function clearModel(){
+  while(modelGroup.children.length){
+    const obj=modelGroup.children[0];
+    modelGroup.remove(obj);
+    if(obj.geometry)obj.geometry.dispose();
+    if(obj.material)obj.material.dispose();
+  }
+  selectable=[];
+  selectedObject=null;
+  partName.textContent="Click a 3D part to explore it.";
+}
+
+function buildBrain(){
+  const info="The cerebrum is involved in thought, memory, sensation and voluntary movement.";
+  sphere("Left Cerebral Hemisphere",info,0xd77c9b,-0.48,0.25,0,0.7,0.9,0.7);
+  sphere("Right Cerebral Hemisphere",info,0xe99ab0,0.48,0.25,0,0.7,0.9,0.7);
+  sphere("Cerebellum","The cerebellum helps coordinate balance and movement.",0xd66c91,0,-0.72,-0.15,0.53,0.35,0.45);
+  cylinder("Brain Stem","The brain stem connects the brain with the spinal cord and helps regulate essential functions.",0xe2a47d,0,-1.1,0,0.17,0.2,0.65);
+  for(let i=0;i<9;i++){
+    const x=(i%3-1)*0.36;
+    const y=0.1+Math.floor(i/3)*0.34;
+    sphere("Brain Surface Region","The cerebral surface contains folds called gyri and grooves called sulci.",0xf0a8b8,x,y,0.58,0.22,0.16,0.1);
+  }
+}
+
+function buildHeart(){
+  sphere("Left Ventricle","The left ventricle pumps oxygen-rich blood into the aorta.",0xc9344c,-0.28,-0.15,0,0.48,0.65,0.42);
+  sphere("Right Ventricle","The right ventricle pumps blood toward the lungs.",0xe14d61,0.28,-0.15,0,0.48,0.65,0.42);
+  sphere("Left Atrium","The left atrium receives oxygen-rich blood from the pulmonary veins.",0xe87884,-0.3,0.55,0,0.35,0.35,0.35);
+  sphere("Right Atrium","The right atrium receives blood returning from the body.",0xd95869,0.3,0.55,0,0.35,0.35,0.35);
+  cylinder("Aorta","The aorta carries oxygen-rich blood from the left ventricle to the body.",0xe5a64d,0,-0.05,0,0.16,0.22,1.4);
+  cylinder("Pulmonary Artery","The pulmonary artery carries blood from the right ventricle to the lungs.",0x4c9bd8,0.4,0.45,0,0.12,0.12,0.9);
+  cylinder("Vena Cava","The vena cava returns blood from the body to the right atrium.",0x548fce,-0.48,0.48,0,0.12,0.12,0.85);
+}
+
+function buildLungs(){
+  sphere("Right Lung","The right lung has three lobes.",0xe88c98,-0.75,0,0,0.58,1.1,0.48);
+  sphere("Left Lung","The left lung has two lobes and makes room for the heart.",0xeaa1a9,0.75,0,0,0.58,1.1,0.48);
+  cylinder("Trachea","The trachea carries air from the upper respiratory tract toward the bronchi.",0xd7d9df,0,1.2,0,0.16,0.16,0.85);
+  cylinder("Right Bronchus","The right bronchus carries air into the right lung.",0xd7d9df,-0.38,0.55,0,0.11,0.12,0.85);
+  cylinder("Left Bronchus","The left bronchus carries air into the left lung.",0xd7d9df,0.38,0.55,0,0.11,0.12,0.85);
+}
+
+function buildKidney(){
+  sphere("Renal Cortex","The renal cortex is the outer region of the kidney.",0xc85b63,0,0,0,0.75,1.05,0.48);
+  sphere("Renal Medulla","The renal medulla contains renal pyramids involved in concentrating urine.",0xe6a16d,0,0,0.22,0.53,0.77,0.35);
+  sphere("Renal Pelvis","The renal pelvis collects urine and directs it toward the ureter.",0xf0d28b,0,-0.1,0.48,0.27,0.35,0.12);
+  cylinder("Ureter","The ureter carries urine from the kidney to the urinary bladder.",0xe7c9a2,0,-0.85,0.2,0.09,0.11,0.9);
+}
+
+function buildLiver(){
+  sphere("Right Lobe","The right lobe is the larger lobe of the liver.",0x9a493d,-0.45,0.1,0,0.9,0.6,0.48);
+  sphere("Left Lobe","The left lobe is smaller than the right lobe.",0xb85c4c,0.5,0.05,0,0.6,0.48,0.42);
+  sphere("Gallbladder","The gallbladder stores and concentrates bile.",0x7da65a,0,-0.65,0.2,0.2,0.35,0.2);
+}
+
+function buildStomach(){
+  sphere("Fundus","The fundus is the upper curved region of the stomach.",0xe7a16e,-0.25,0.65,0,0.55,0.55,0.45);
+  sphere("Body of Stomach","The body is the main central region of the stomach.",0xe68d63,0,-0.05,0,0.6,0.9,0.45);
+  sphere("Pyloric Region","The pyloric region controls the passage of stomach contents into the duodenum.",0xd97859,0.38,-0.75,0,0.35,0.4,0.35);
+  cylinder("Oesophagus","The oesophagus carries swallowed food into the stomach.",0xe8bd8b,-0.55,1.15,0,0.12,0.12,0.75);
+}
+
+function buildTabletMachine(){
+  box("Machine Base","The base supports the main components of the tablet press.",0x53677d,0,-1.25,0,2.8,0.35,1.5);
+  box("Main Frame","The frame supports and aligns the compression mechanism.",0x879caf,0,0,0,2.2,2,0.7);
+  cylinder("Turret","The rotating turret holds the dies and punches.",0x35b9c1,0,-0.25,0.65,0.72,0.72,0.22);
+  cylinder("Hopper","The hopper stores and feeds powder or granules into the machine.",0xe7b64e,0,1.25,0,0.22,0.45,0.75);
+  cylinder("Upper Punch","The upper punch moves downward to compress the powder.",0xd6e0eb,-0.5,0.7,0.7,0.1,0.1,0.7);
+  cylinder("Lower Punch","The lower punch supports the powder and helps eject the tablet.",0x9bb6d0,0,-0.8,0.7,0.1,0.1,0.55);
+  cylinder("Drive Shaft","The drive shaft transfers rotation to the turret.",0xe0ad57,0,-0.75,-0.1,0.13,0.13,0.8);
+}
+
+function buildCapsuleMachine(){
+  box("Machine Base","The base supports the capsule filling machine.",0x637b91,0,-1.1,0,2.8,0.4,1.7);
+  box("Machine Body","The main body houses the filling and handling mechanisms.",0x94a9b9,0,-0.1,0,2.4,1.4,1.3);
+  cylinder("Powder Hopper","The hopper holds the powder used to fill capsules.",0xe3b54d,0,1.15,0,0.2,0.42,0.7);
+  cylinder("Filling Station","The filling station delivers measured powder into capsule bodies.",0x35b9c1,0,0.55,0,0.52,0.52,0.22);
+  cylinder("Capsule Tray","The tray holds capsules during the filling process.",0x9bb6d0,0,-0.65,0.5,0.65,0.65,0.14);
+  for(let i=0;i<5;i++){
+    for(let j=0;j<3;j++){
+      sphere("Capsule","A capsule is a dosage form with a shell containing the medication.",0xe7a15b,-0.65+i*0.32,-0.55+j*0.22,0.7,0.09,0.13,0.08);
+    }
+  }
+}
+
+const builders={
+  brain:buildBrain,heart:buildHeart,lungs:buildLungs,
+  kidney:buildKidney,liver:buildLiver,stomach:buildStomach,
+  tablet:buildTabletMachine,capsule:buildCapsuleMachine
+};
+
+function showModel(id){
+  currentModel=id;
+  clearModel();
+
+  const item=[...models.anatomy,...models.machines].find(m=>m[0]===id);
+  if(!item)return;
+
+  title.textContent=item[1];
+  description.textContent=item[2];
+  statusText.textContent="3D Model Ready";
+
+  builders[id]();
+
+  modelGroup.rotation.set(0,0,0);
+  camera.position.set(0,1,7);
+  controls.target.set(0,0,0);
+  controls.update();
+
+  document.querySelectorAll(".model-btn").forEach(b=>{
+    b.classList.toggle("active",b.dataset.id===id);
+  });
+}
+
+function renderList(){
+  modelList.innerHTML="";
+  models[currentCategory].forEach(item=>{
+    const btn=document.createElement("button");
+    btn.className="model-btn";
+    btn.dataset.id=item[0];
+    btn.textContent=item[1];
+    btn.addEventListener("click",()=>showModel(item[0]));
+    modelList.appendChild(btn);
+  });
+  showModel(models[currentCategory][0][0]);
+}
+
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.addEventListener("click",()=>{
+    currentCategory=tab.dataset.category;
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    renderList();
+  });
+});
+
+document.getElementById("rotateBtn").addEventListener("click",()=>{
+  rotating=!rotating;
+  document.getElementById("rotateBtn").textContent=
+    rotating?"Pause Rotation":"Start Rotation";
+});
+
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  showModel(currentModel);
+});
+
+document.getElementById("zoomIn").addEventListener("click",()=>{
+  camera.position.multiplyScalar(0.85);
+});
+document.getElementById("zoomOut").addEventListener("click",()=>{
+  camera.position.multiplyScalar(1.15);
+});
+
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+
+renderer.domElement.addEventListener("click",event=>{
+  const rect=renderer.domElement.getBoundingClientRect();
+  pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+  pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(pointer,camera);
+  const hits=raycaster.intersectObjects(selectable,false);
+  if(hits.length){
+    const part=hits[0].object;
+    partName.textContent=part.userData.partName;
+    description.textContent=part.userData.info;
+    selectedObject=part;
+  }
+});
+
+function resize(){
+  const w=viewer.clientWidth;
+  const h=viewer.clientHeight;
+  if(!w||!h)return;
+  camera.aspect=w/h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w,h);
+}
+new ResizeObserver(resize).observe(viewer);
+window.addEventListener("resize",resize);
+
+function animate(){
+  requestAnimationFrame(animate);
+  if(rotating&&!controls.enabled===false){
+    modelGroup.rotation.y+=0.003;
+  }
+  controls.update();
+  renderer.render(scene,camera);
+}
+
+try{
+  renderList();
+  animate();
+}catch(error){
+  console.error(error);
+  statusText.textContent="Viewer Error";
+  message.style.display="grid";
+  message.textContent="The 3D viewer could not start. Try a modern browser with WebGL enabled.";
+}
+</script>
+</body>
+</html>
